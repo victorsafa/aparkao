@@ -1,0 +1,241 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#inicio" aria-label="Aparkao, inicio"
+    ><span class="parking-symbol" aria-hidden="true">P<span></span></span>Aparkao<span
+      class="brand-dot"
+    >.</span
+    ></a
+    >
+    <nav aria-label="Navegación principal">
+      <a href="#disponibilidad">Disponibilidad</a>
+      <a href="#tarifa">Tarifa</a>
+      <a href="#como-funciona">Cómo funciona</a>
+    </nav>
+    <div class="access">
+      <div class="access-buttons">
+        <button class="button button-outline" disabled>Acceder</button
+        ><button class="button" disabled>Registrarse</button>
+      </div>
+      <span>Próximamente: acceso y registro</span>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="hero container" id="inicio" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="small-line"></span> TU SITIO, SIN DAR MÁS VUELTAS</p>
+      <h1 id="hero-title">Menos vueltas.<br />Más <span>Aparkao.</span></h1>
+      <p class="hero-description">
+        Aparca y sigue con tu día. Consulta las plazas disponibles y encuentra tu espacio antes de
+        llegar.
+      </p>
+      <a class="button button-large" href="#disponibilidad"
+      >Consultar disponibilidad <span aria-hidden="true">↗</span></a
+      >
+      <p class="hero-note">Tres plantas. Un lugar para cada plan.</p>
+    </div>
+    <div
+      class="parking-illustration"
+      role="img"
+      aria-label="Ilustración decorativa de un aparcamiento con coches y plazas libres; no representa disponibilidad real"
+    >
+      <div class="illustration-heading">
+        <span class="mini-parking">P</span><span>UN RESPIRO EN TU CAMINO</span
+      ><span aria-hidden="true">↗</span>
+      </div>
+      <div class="parking-map" aria-hidden="true">
+        <div class="parking-row">
+          <div class="bay"><span class="car blue-car"></span></div>
+          <div class="bay available-bay">P</div>
+          <div class="bay"><span class="car cream-car"></span></div>
+          <div class="bay available-bay">P</div>
+        </div>
+        <div class="driveway">
+          <span>ENTRADA</span><span class="road-line"></span><span>→</span>
+        </div>
+        <div class="parking-row">
+          <div class="bay available-bay">P</div>
+          <div class="bay"><span class="car gray-car"></span></div>
+          <div class="bay available-bay">ϟ</div>
+          <div class="bay"><span class="car blue-car"></span></div>
+        </div>
+      </div>
+      <div class="illustration-footer">
+        <span>Entra. Aparca. Disfruta.</span><span class="map-caption">Ilustración</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="availability-section" id="disponibilidad" aria-labelledby="availability-title">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / ENCUENTRA TU ESPACIO</p>
+          <h2 id="availability-title">Tu próxima parada, aquí.</h2>
+          <p>Consulta las plazas libres por planta y tipo de vehículo.</p>
+        </div>
+        <span class="status-tag">{{
+            demostracion() ? 'Datos de demostración' : 'Pendiente de conexión'
+          }}</span>
+      </div>
+      <div class="availability-toolbar">
+        <div class="filters" role="group" aria-label="Filtrar por tipo de plaza">
+          @for (tipo of filtros; track tipo.valor) {
+            <button
+              class="filter"
+              [class.selected]="filtro() === tipo.valor"
+              [attr.aria-pressed]="filtro() === tipo.valor"
+              (click)="filtro.set(tipo.valor)"
+            >
+              {{ tipo.nombre }}
+            </button>
+          }
+        </div>
+        <button
+          class="demo-toggle"
+          [attr.aria-pressed]="demostracion()"
+          (click)="cambiarDemostracion()"
+        >
+          {{ demostracion() ? 'Salir de la demostración' : 'Probar con datos de ejemplo' }}
+          <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+      <div
+        class="availability-results"
+        aria-live="polite"
+        aria-atomic="true"
+        [attr.aria-busy]="estado() === 'cargando'"
+      >
+        @if (demostracion()) {
+          <p class="notice">
+            Modo demostración: estas cifras son ficticias y no indican la disponibilidad real.
+          </p>
+        }
+        @if (estado() === 'cargando') {
+          <div class="message-panel">
+            <span class="loading-mark" aria-hidden="true">···</span
+            ><strong>Consultando disponibilidad…</strong>
+            <p>Estamos buscando las plazas libres.</p>
+          </div>
+        } @else if (estado() === 'error') {
+          <div class="message-panel error-panel">
+            <strong>No se ha podido consultar la disponibilidad.</strong>
+            <p>Los datos no están disponibles. Inténtalo más tarde.</p>
+          </div>
+        } @else {
+          <div class="floor-grid">
+            @for (planta of plantas; track planta) {
+              <article class="floor-card">
+                <div class="floor-top">
+                  <h3>Planta {{ planta }}</h3>
+                  <span class="floor-icon" aria-hidden="true">P</span>
+                </div>
+                @if (demostracion() && estado() === 'listo') {
+                  <p class="availability-number">
+                    {{ plazasLibres(planta) }} <span>plazas libres</span>
+                  </p>
+                  <p class="floor-description">
+                    {{
+                      plazasLibres(planta) === 0
+                        ? 'Sin plazas libres para este filtro.'
+                        : 'Disponibles en el ejemplo seleccionado.'
+                    }}
+                  </p>
+                  <span class="floor-bottom">Datos de demostración</span>
+                } @else {
+                  <p class="pending-number" aria-hidden="true">— <span>plazas libres</span></p>
+                  <p class="floor-description">Pendiente de consultar</p>
+                  <span class="floor-bottom">Disponibilidad todavía no conectada</span>
+                }
+              </article>
+            }
+          </div>
+        }
+      </div>
+      <div class="availability-footer">
+        <p>La plaza se asigna al registrar la entrada.</p>
+        <div class="legend" aria-label="Estados de las plazas">
+          <span class="state state-free">Libre</span
+          ><span class="state state-occupied">Ocupada</span
+        ><span class="state state-blocked">Bloqueada</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tariff-section container" id="tarifa" aria-labelledby="tariff-title">
+    <div class="tariff-intro">
+      <p class="eyebrow">02 / TODO CLARO, DESDE EL PRINCIPIO</p>
+      <h2 id="tariff-title">Tu tiempo cuenta.<br />Tu tranquilidad, también.</h2>
+      <p>
+        Consulta la tarifa vigente antes de aparcar. El importe de tu estancia se calcula al
+        consultar tu ticket.
+      </p>
+      <a class="text-link" href="#como-funciona"
+      >Así funciona Aparkao <span aria-hidden="true">→</span></a
+      >
+    </div>
+    <article class="tariff-card">
+      <div class="tariff-heading">
+        <h3>Tarifa vigente</h3>
+        <span class="tariff-icon" aria-hidden="true">€</span>
+      </div>
+      <p class="price-pending">Pendiente de consultar</p>
+      <p class="price-caption">Precio por minuto</p>
+      <div class="tariff-rule">
+        <span>Un pequeño margen</span><strong>5 minutos de cortesía</strong>
+      </div>
+      <div class="tariff-rule">
+        <span>Tope de cobro de 24 horas</span><strong>Pendiente de consultar</strong>
+      </div>
+      <p class="tariff-note">Con abono vigente, pagas 0 €. Tu estancia queda registrada.</p>
+    </article>
+  </section>
+
+  <section class="how-section container" id="como-funciona" aria-labelledby="how-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">03 / ASÍ DE SENCILLO</p>
+        <h2 id="how-title">Aparcar es solo el principio.</h2>
+      </div>
+      <p>Menos complicaciones. Más tiempo para ti.</p>
+    </div>
+    <div class="steps">
+      <article>
+        <span class="step-number">01 <span aria-hidden="true">↗</span></span>
+        <h3>Entra</h3>
+        <p>
+          Al registrar tu entrada, el sistema asigna tu plaza y abre un ticket para tu vehículo.
+        </p>
+      </article>
+      <article>
+        <span class="step-number">02 <span aria-hidden="true">P</span></span>
+        <h3>Aparca</h3>
+        <p>Deja el coche en tu plaza y sigue con tus planes. Tu estancia queda registrada.</p>
+      </article>
+      <article>
+        <span class="step-number">03 <span aria-hidden="true">✓</span></span>
+        <h3>Paga</h3>
+        <p>
+          Consulta el importe sin cerrar el ticket. Al pagar, se cierra tu estancia y se libera la
+          plaza.
+        </p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand" href="#inicio"
+    ><span class="parking-symbol" aria-hidden="true">P<span></span></span>Aparkao<span
+      class="brand-dot"
+    >.</span
+    ></a
+    >
+    <p>Aparcamiento SafaReyes <span>·</span> Proyecto de 2.º DAW</p>
+    <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
