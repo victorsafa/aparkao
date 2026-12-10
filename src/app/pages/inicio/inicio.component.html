@@ -11,13 +11,23 @@
       <a href="#disponibilidad">Disponibilidad</a>
       <a href="#tarifa">Tarifa</a>
       <a href="#como-funciona">Cómo funciona</a>
+      @if (auth.rol() === 'ABONADO') {
+        <a routerLink="/mis-tickets">Mis tickets</a>
+      } @else if (auth.rol() === 'OPERADOR' || auth.rol() === 'ADMIN') {
+        <a routerLink="/entrada">Entrada de vehículos</a>
+        <a routerLink="/mapa-plazas">Mapa de plazas</a>
+      }
     </nav>
     <div class="access">
-      <div class="access-buttons">
-        <button class="button button-outline" disabled>Acceder</button
-        ><button class="button" disabled>Registrarse</button>
-      </div>
-      <span>Próximamente: acceso y registro</span>
+      @if (auth.sesionActiva()) {
+        <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+        <span>Sesión iniciada</span>
+      } @else {
+        <div class="access-buttons">
+          <a class="button button-outline" routerLink="/login">Acceder</a>
+          <a class="button" routerLink="/registro">Registrarse</a>
+        </div>
+      }
     </div>
   </div>
 </header>
@@ -74,11 +84,8 @@
         <div>
           <p class="eyebrow">01 / ENCUENTRA TU ESPACIO</p>
           <h2 id="availability-title">Tu próxima parada, aquí.</h2>
-          <p>Consulta las plazas libres por planta y tipo de vehículo.</p>
+          <p>Consulta las plazas libres por planta y tipo de plaza.</p>
         </div>
-        <span class="status-tag">{{
-            demostracion() ? 'Datos de demostración' : 'Pendiente de conexión'
-          }}</span>
       </div>
       <div class="availability-toolbar">
         <div class="filters" role="group" aria-label="Filtrar por tipo de plaza">
@@ -87,20 +94,12 @@
               class="filter"
               [class.selected]="filtro() === tipo.valor"
               [attr.aria-pressed]="filtro() === tipo.valor"
-              (click)="filtro.set(tipo.valor)"
+              (click)="seleccionarFiltro(tipo.valor)"
             >
               {{ tipo.nombre }}
             </button>
           }
         </div>
-        <button
-          class="demo-toggle"
-          [attr.aria-pressed]="demostracion()"
-          (click)="cambiarDemostracion()"
-        >
-          {{ demostracion() ? 'Salir de la demostración' : 'Probar con datos de ejemplo' }}
-          <span aria-hidden="true">↗</span>
-        </button>
       </div>
       <div
         class="availability-results"
@@ -108,11 +107,6 @@
         aria-atomic="true"
         [attr.aria-busy]="estado() === 'cargando'"
       >
-        @if (demostracion()) {
-          <p class="notice">
-            Modo demostración: estas cifras son ficticias y no indican la disponibilidad real.
-          </p>
-        }
         @if (estado() === 'cargando') {
           <div class="message-panel">
             <span class="loading-mark" aria-hidden="true">···</span
@@ -122,32 +116,24 @@
         } @else if (estado() === 'error') {
           <div class="message-panel error-panel">
             <strong>No se ha podido consultar la disponibilidad.</strong>
-            <p>Los datos no están disponibles. Inténtalo más tarde.</p>
+            <button type="button" class="button" (click)="consultarDisponibilidad()">
+              Reintentar
+            </button>
           </div>
         } @else {
           <div class="floor-grid">
             @for (planta of plantas; track planta) {
+              @let libres = plazasLibres(planta);
               <article class="floor-card">
                 <div class="floor-top">
                   <h3>Planta {{ planta }}</h3>
                   <span class="floor-icon" aria-hidden="true">P</span>
                 </div>
-                @if (demostracion() && estado() === 'listo') {
-                  <p class="availability-number">
-                    {{ plazasLibres(planta) }} <span>plazas libres</span>
-                  </p>
-                  <p class="floor-description">
-                    {{
-                      plazasLibres(planta) === 0
-                        ? 'Sin plazas libres para este filtro.'
-                        : 'Disponibles en el ejemplo seleccionado.'
-                    }}
-                  </p>
-                  <span class="floor-bottom">Datos de demostración</span>
-                } @else {
-                  <p class="pending-number" aria-hidden="true">— <span>plazas libres</span></p>
-                  <p class="floor-description">Pendiente de consultar</p>
-                  <span class="floor-bottom">Disponibilidad todavía no conectada</span>
+                <p class="availability-number">
+                  {{ libres }} <span>{{ libres === 1 ? 'plaza libre' : 'plazas libres' }}</span>
+                </p>
+                @if (libres === 0) {
+                  <p class="floor-description">Sin plazas libres para este filtro.</p>
                 }
               </article>
             }
@@ -182,15 +168,35 @@
         <h3>Tarifa vigente</h3>
         <span class="tariff-icon" aria-hidden="true">€</span>
       </div>
-      <p class="price-pending">Pendiente de consultar</p>
-      <p class="price-caption">Precio por minuto</p>
-      <div class="tariff-rule">
-        <span>Un pequeño margen</span><strong>5 minutos de cortesía</strong>
-      </div>
-      <div class="tariff-rule">
-        <span>Tope de cobro de 24 horas</span><strong>Pendiente de consultar</strong>
-      </div>
-      <p class="tariff-note">Con abono vigente, pagas 0 €. Tu estancia queda registrada.</p>
+
+      @if (cargandoTarifa()) {
+        <p class="price-pending">Consultando tarifa...</p>
+      } @else if (errorTarifa()) {
+        <p role="alert">{{ errorTarifa() }}</p>
+        <button class="button" (click)="consultarTarifa()">
+          Reintentar
+        </button>
+      } @else if (tarifa(); as datos) {
+        <p class="price-pending">
+          {{ datos.precioPorMinuto.toFixed(2) }} €
+        </p>
+
+        <p class="price-caption">Precio por minuto</p>
+
+        <div class="tariff-rule">
+          <span>Un pequeño margen</span>
+          <strong>{{ datos.minCortesia }} minutos de cortesía</strong>
+        </div>
+
+        <div class="tariff-rule">
+          <span>Tope de cobro de 24 horas</span>
+          <strong>{{ datos.topeMaximo.toFixed(2) }} €</strong>
+        </div>
+
+        <p class="tariff-note">
+          Con abono vigente, pagas 0 €. Tu estancia queda registrada.
+        </p>
+      }
     </article>
   </section>
 

@@ -72,6 +72,7 @@ nav,
   border-radius: 4px;
 }
 nav {
+  flex-wrap: wrap;
   gap: 25px;
 }
 nav a,
@@ -280,19 +281,7 @@ h2 {
   font-size: 0.9rem;
   margin-bottom: 0;
 }
-.status-tag {
-  flex-shrink: 0;
-  border: 1px solid #c7d9e8;
-  padding: 6px 12px;
-  border-radius: 30px;
-  font-size: 0.72rem;
-  color: #496781;
-}
 .availability-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
   margin-block: 28px 22px;
 }
 .filters {
@@ -316,19 +305,6 @@ h2 {
   background: var(--heading);
   color: white;
   border-color: var(--heading);
-}
-.demo-toggle {
-  border: 0;
-  padding: 8px 0;
-  background: transparent;
-  color: #295f8e;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  font-size: 0.75rem;
-}
-.notice {
-  font-size: 0.85rem;
-  color: #496781;
 }
 .floor-grid {
   display: grid;
@@ -366,7 +342,6 @@ h3 {
   padding: 2px 9px;
   color: #54748d;
 }
-.pending-number,
 .availability-number {
   color: var(--heading);
   font-size: 2.6rem;
@@ -374,7 +349,6 @@ h3 {
   margin: 20px 0 4px;
   font-weight: 700;
 }
-.pending-number span,
 .availability-number span {
   font-size: 0.82rem;
   color: var(--text);
@@ -382,14 +356,7 @@ h3 {
 }
 .floor-description {
   font-size: 0.82rem;
-  margin-bottom: 21px;
-}
-.floor-bottom {
-  display: block;
-  padding-top: 14px;
-  border-top: 1px solid #edf1f5;
-  font-size: 0.69rem;
-  color: var(--text);
+  margin-bottom: 0;
 }
 .availability-footer {
   display: flex;
@@ -417,6 +384,10 @@ h3 {
 }
 .error-panel {
   border-color: #d9aba7;
+}
+.error-panel .button {
+  display: block;
+  margin-top: 12px;
 }
 .loading-mark {
   padding-right: 12px;
@@ -554,11 +525,6 @@ h3 {
   }
   .parking-map {
     padding: 10px;
-  }
-  .availability-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 8px;
   }
   .tariff-section {
     gap: 40px;

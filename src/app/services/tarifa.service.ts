@@ -1,3 +1,4 @@
+import { API_URL } from './api';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { Tarifa } from '../models/tarifa';
   providedIn: 'root',
 })
 export class TarifaService {
-  private url = 'http://localhost:8080/api/v1/tarifas';
+  private url = API_URL + '/tarifas';
 
   constructor(private http: HttpClient) {}
 

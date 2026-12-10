@@ -1,58 +1,97 @@
-import { Component, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, Subject, switchMap } from 'rxjs';
+import { Plaza, TipoPlaza } from '../../models/plaza';
+import { Tarifa } from '../../models/tarifa';
+import { PlazaService } from '../../services/plaza.service';
+import { TarifaService } from '../../services/tarifa.service';
 
-type TipoPlaza = 'todas' | 'normal' | 'movilidad' | 'cargador';
-type EstadoConsulta = 'pendiente' | 'cargando' | 'error' | 'listo';
+type EstadoConsulta = 'cargando' | 'error' | 'listo';
 
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
 })
-export class InicioComponent {
-  readonly filtro = signal<TipoPlaza>('todas');
-  readonly demostracion = signal(false);
-  readonly estado = signal<EstadoConsulta>('pendiente');
+export class InicioComponent implements OnInit {
+  readonly filtro = signal<TipoPlaza | null>(null);
+  readonly estado = signal<EstadoConsulta>('cargando');
+  private readonly solicitudesDisponibilidad = new Subject<TipoPlaza | null>();
+  private readonly plazas = signal<Plaza[]>([]);
 
   readonly plantas = [-1, -2, -3];
 
-  readonly filtros: { valor: TipoPlaza; nombre: string }[] = [
-    { valor: 'todas', nombre: 'Todas las plazas' },
-    { valor: 'normal', nombre: 'Normal' },
-    { valor: 'movilidad', nombre: 'Movilidad reducida' },
-    { valor: 'cargador', nombre: 'Con cargador' },
+  readonly filtros: { valor: TipoPlaza | null; nombre: string }[] = [
+    { valor: null, nombre: 'Todas las plazas' },
+    { valor: 'NORMAL', nombre: 'Normal' },
+    { valor: 'MOVILIDAD_REDUCIDA', nombre: 'Movilidad reducida' },
+    { valor: 'ELECTRICA', nombre: 'Con cargador' },
   ];
 
-  readonly plazasDemo = [
-    { planta: -1, normal: 24, movilidad: 3, cargador: 4 },
-    { planta: -2, normal: 18, movilidad: 2, cargador: 2 },
-    { planta: -3, normal: 12, movilidad: 1, cargador: 0 },
-  ];
+  readonly tarifa = signal<Tarifa | null>(null);
+  readonly cargandoTarifa = signal(true);
+  readonly errorTarifa = signal('');
 
-  cambiarDemostracion(): void {
-    this.demostracion.set(!this.demostracion());
+  constructor(
+    readonly auth: AuthService,
+    private tarifaService: TarifaService,
+    private plazaService: PlazaService,
+    private destroyRef: DestroyRef,
+  ) {}
 
-    if (this.demostracion()) {
-      this.estado.set('listo');
-    } else {
-      this.estado.set('pendiente');
-    }
+  ngOnInit(): void {
+    this.solicitudesDisponibilidad
+      .pipe(
+        switchMap((tipo) =>
+          this.plazaService.consultarDisponibilidad(tipo).pipe(catchError(() => of(null))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((plazas) => {
+        if (plazas === null) {
+          this.estado.set('error');
+          return;
+        }
+
+        this.plazas.set(plazas);
+        this.estado.set('listo');
+      });
+
+    this.consultarDisponibilidad();
+    this.consultarTarifa();
+  }
+
+  seleccionarFiltro(tipo: TipoPlaza | null): void {
+    this.filtro.set(tipo);
+    this.consultarDisponibilidad();
+  }
+
+  consultarDisponibilidad(): void {
+    this.estado.set('cargando');
+    this.solicitudesDisponibilidad.next(this.filtro());
   }
 
   plazasLibres(planta: number): number {
-    const datos = this.plazasDemo.find((datos) => datos.planta === planta);
+    return this.plazas().filter((plaza) => plaza.planta === planta).length;
+  }
 
-    if (!datos) {
-      return 0;
-    }
+  consultarTarifa(): void {
+    this.cargandoTarifa.set(true);
+    this.errorTarifa.set('');
 
-    const tipo = this.filtro();
-
-    if (tipo === 'todas') {
-      return datos.normal + datos.movilidad + datos.cargador;
-    }
-
-    return datos[tipo];
+    this.tarifaService.obtenerTarifaVigente().subscribe({
+      next: (datos) => {
+        this.tarifa.set(datos);
+        this.cargandoTarifa.set(false);
+      },
+      error: () => {
+        this.errorTarifa.set('No se ha podido consultar la tarifa.');
+        this.cargandoTarifa.set(false);
+      },
+    });
   }
 }
