@@ -1,0 +1,50 @@
+<main>
+  <nav aria-label="Navegación">
+    <a routerLink="/">← Inicio</a>
+    <a routerLink="/mapa-plazas">Mapa de plazas</a>
+    <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+  </nav>
+  <h1>Entrada de vehículos</h1>
+  <form [formGroup]="formulario" (ngSubmit)="registrar()" [attr.aria-busy]="enviando()">
+    <fieldset [disabled]="enviando()">
+      <label
+        >Matrícula
+        <input
+          formControlName="matricula"
+          required
+          maxlength="7"
+          placeholder="1234BCD"
+          aria-describedby="ayuda-matricula"
+        />
+      </label>
+      <label
+        >Tipo de plaza
+        <select formControlName="tipo">
+          @for (tipo of tipos | keyvalue; track tipo.key) {
+            <option [value]="tipo.key">{{ tipo.value }}</option>
+          }
+        </select>
+      </label>
+      <button class="button" type="submit">
+        {{ enviando() ? 'Registrando…' : error() ? 'Reintentar' : 'Registrar entrada' }}
+      </button>
+    </fieldset>
+    <p id="ayuda-matricula">Introduce cuatro números y tres letras, sin espacios ni guiones.</p>
+    @if (formulario.controls.matricula.touched && formulario.controls.matricula.invalid) {
+      <p role="alert">
+        Matrícula no válida. Usa cuatro números y tres consonantes permitidas, como 1234BCD.
+      </p>
+    }
+  </form>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+  @if (ticket(); as t) {
+    <section class="resultado" role="status">
+      <h2>Entrada registrada · Ticket {{ t.idTicket }}</h2>
+      <p>{{ t.matricula }} · {{ t.horaEntrada | date: 'dd/MM/yyyy HH:mm' }}</p>
+      <strong>Plaza {{ t.plaza.numero }} · Planta {{ t.plaza.planta }}</strong>
+      <p>{{ tipos[t.plaza.tipo] }}</p>
+    </section>
+  }
+</main>

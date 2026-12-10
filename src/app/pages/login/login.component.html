@@ -1,0 +1,65 @@
+<main>
+  <a routerLink="/">← Volver a Inicio</a>
+  <h1>Iniciar sesión</h1>
+  @switch ((parametros | async)?.get('motivo')) {
+    @case ('necesaria') {
+      <p role="status">Inicia sesión para acceder a esta página.</p>
+    }
+    @case ('caducada') {
+      <p role="alert">Tu sesión ha caducado. Vuelve a iniciar sesión.</p>
+    }
+    @case ('invalida') {
+      <p role="alert">Tu sesión ya no es válida. Vuelve a iniciar sesión.</p>
+    }
+    @case ('cerrada') {
+      <p role="status">Has cerrado la sesión.</p>
+    }
+  }
+  @if (registroCorrecto) {
+    <p role="status">Cuenta creada correctamente. Ya puedes iniciar sesión.</p>
+  }
+  <form [formGroup]="formulario" (ngSubmit)="acceder()" [attr.aria-busy]="cargando()">
+    <label for="email">Correo electrónico</label>
+    <input
+      id="email"
+      type="email"
+      formControlName="email"
+      autocomplete="username"
+      required
+      maxlength="150"
+      [attr.aria-invalid]="email.touched && email.invalid"
+      aria-describedby="error-email"
+    />
+    <small id="error-email">
+      @if (email.touched && email.invalid) {
+        Introduce un correo válido de hasta 150 caracteres.
+      }
+    </small>
+    <label for="contrasena">Contraseña</label>
+    <input
+      id="contrasena"
+      type="password"
+      formControlName="contrasena"
+      autocomplete="current-password"
+      required
+      [attr.aria-invalid]="contrasena.touched && contrasena.invalid"
+      aria-describedby="error-contrasena"
+    />
+    <small id="error-contrasena">
+      @if (contrasena.touched && contrasena.invalid) {
+        {{
+          contrasena.hasError('bytes')
+            ? 'La contraseña supera el límite de 72 bytes.'
+            : 'Introduce tu contraseña.'
+        }}
+      }
+    </small>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button class="button" type="submit" [disabled]="cargando()">
+      {{ cargando() ? 'Accediendo…' : 'Acceder' }}
+    </button>
+  </form>
+  <a class="enlace-cuenta" routerLink="/registro">Crear una cuenta</a>
+</main>

@@ -1,0 +1,106 @@
+<main>
+  <nav aria-label="Navegación">
+    <a routerLink="/">← Inicio</a>
+    <a routerLink="/entrada">Entrada de vehículos</a>
+    <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+  </nav>
+  <h1>Mapa de plazas</h1>
+  <fieldset [formGroup]="filtros" [disabled]="cambiando() !== null">
+    <legend>Filtrar plazas</legend>
+    <label
+      >Planta
+      <select formControlName="planta">
+        <option [ngValue]="null">Todas</option>
+        @for (planta of [-1, -2, -3]; track planta) {
+          <option [ngValue]="planta">{{ planta }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Tipo
+      <select formControlName="tipo">
+        <option [ngValue]="null">Todos</option>
+        @for (tipo of tipos | keyvalue; track tipo.key) {
+          <option [ngValue]="tipo.key">{{ tipo.value }}</option>
+        }
+      </select>
+    </label>
+    <label
+      >Estado
+      <select formControlName="estado">
+        <option [ngValue]="null">Todos</option>
+        @for (estado of estados | keyvalue; track estado.key) {
+          <option [ngValue]="estado.key">{{ estado.value }}</option>
+        }
+      </select>
+    </label>
+  </fieldset>
+
+  @if (exito()) {
+    <p role="status">{{ exito() }}</p>
+  }
+  @if (errorCambio()) {
+    <p role="alert">{{ errorCambio() }}</p>
+  }
+  @if (errorConsulta()) {
+    <p role="alert">{{ errorConsulta() }}</p>
+    <button class="button" (click)="cargar()">Reintentar</button>
+  } @else if (pagina(); as datos) {
+    @if (datos.content.length) {
+      <p>Mostrando la página {{ datos.number + 1 }} de {{ datos.totalPages }}.</p>
+      <div class="plazas">
+        @for (plaza of datos.content; track plaza.idPlaza) {
+          <article>
+            <h2>Plaza {{ plaza.numero }}</h2>
+            <p>Planta {{ plaza.planta }} · {{ tipos[plaza.tipo] }}</p>
+            <p
+              class="state"
+              [class.state-free]="plaza.estado === 'LIBRE'"
+              [class.state-occupied]="plaza.estado === 'OCUPADA'"
+              [class.state-blocked]="plaza.estado === 'BLOQUEADA'"
+            >
+              {{ estados[plaza.estado] }}
+            </p>
+            @if (plaza.estado !== 'OCUPADA') {
+              <button
+                class="button button-outline"
+                [disabled]="cambiando() !== null"
+                (click)="cambiarEstado(plaza)"
+              >
+                {{
+                  cambiando() === plaza.idPlaza
+                    ? 'Actualizando…'
+                    : plaza.estado === 'LIBRE'
+                      ? 'Bloquear'
+                      : 'Desbloquear'
+                }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+      @if (datos.totalPages > 1) {
+        <nav aria-label="Paginación">
+          <button
+            class="button"
+            [disabled]="datos.number === 0 || cambiando() !== null"
+            (click)="cargar(datos.number - 1)"
+          >
+            Anterior
+          </button>
+          <button
+            class="button"
+            [disabled]="datos.number + 1 >= datos.totalPages || cambiando() !== null"
+            (click)="cargar(datos.number + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    } @else {
+      <p role="status">No hay plazas para los filtros seleccionados.</p>
+    }
+  } @else {
+    <p role="status">Cargando plazas…</p>
+  }
+</main>

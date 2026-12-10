@@ -1,0 +1,46 @@
+main {
+  width: min(28rem, calc(100% - 2rem));
+  margin: clamp(2rem, 9vh, 6rem) auto;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--blue-light);
+  border-radius: 18px;
+}
+a {
+  text-underline-offset: 4px;
+}
+h1 {
+  margin-block: 1.5rem;
+}
+form {
+  display: grid;
+}
+label {
+  font-weight: 600;
+}
+input {
+  min-width: 0;
+  margin-top: 4px;
+  padding: 10px 12px;
+  color: var(--heading);
+  border: 1px solid #8496a5;
+  border-radius: 8px;
+}
+small {
+  margin-block: 4px 16px;
+}
+small,
+[role='alert'] {
+  color: #983d35;
+}
+.enlace-cuenta {
+  display: inline-block;
+  margin-top: 1rem;
+}
+[role='status'] {
+  padding: 0.75rem;
+  background: var(--blue-light);
+  color: var(--heading);
+  border-radius: 8px;
+}

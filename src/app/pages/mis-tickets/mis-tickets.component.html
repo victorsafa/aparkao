@@ -1,0 +1,65 @@
+<main>
+  <header>
+    <a routerLink="/">← Volver a Inicio</a>
+    <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+  </header>
+  <h1>Mis tickets</h1>
+  @if (auth.rol() === 'ABONADO') {
+    @if (error()) {
+      <app-error-consulta [mensaje]="error()" etiqueta="Reintentar" (reintentar)="reintentar()" />
+    } @else if (idSeleccionado() !== null) {
+      @if (detalle(); as ticket) {
+        <h2>Ticket {{ ticket.idTicket }}</h2>
+        <dl>
+          <dt>Matrícula</dt>
+          <dd>{{ ticket.matricula }}</dd>
+          <dt>Estado</dt>
+          <dd>{{ ticket.estado === 'ACTIVO' ? 'Activo' : 'Pagado' }}</dd>
+          <dt>Plaza</dt>
+          <dd>{{ ticket.plaza.numero }} · Planta {{ ticket.plaza.planta }}</dd>
+          <dt>Entrada</dt>
+          <dd>{{ ticket.horaEntrada | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          <dt>Salida</dt>
+          <dd>{{ (ticket.horaSalida | date: 'dd/MM/yyyy HH:mm') ?? 'Sin salida registrada' }}</dd>
+          <dt>Duración</dt>
+          <dd>{{ ticket.minutos === null ? 'Pendiente' : ticket.minutos + ' min' }}</dd>
+          <dt>Importe</dt>
+          <dd>{{ ticket.importe === null ? 'Pendiente' : ticket.importe.toFixed(2) + ' €' }}</dd>
+        </dl>
+      } @else {
+        <p role="status">Cargando detalle…</p>
+      }
+    } @else if (pagina(); as datos) {
+      <ul>
+        @for (ticket of datos.content; track ticket.idTicket) {
+          <li>
+            <div>
+              <strong>{{ ticket.matricula }}</strong>
+              <p>
+                {{ ticket.horaEntrada | date: 'dd/MM/yyyy HH:mm' }} ·
+                {{ ticket.estado === 'ACTIVO' ? 'Activo' : 'Pagado' }}
+              </p>
+            </div>
+            <button class="button button-outline" (click)="abrirDetalle(ticket.idTicket)">
+              Ver ticket {{ ticket.idTicket }}
+            </button>
+          </li>
+        } @empty {
+          <li>
+            {{
+              datos.number === 0 ? 'Todavía no tienes tickets.' : 'No hay tickets en esta página.'
+            }}
+          </li>
+        }
+      </ul>
+      @if (datos.totalPages > 1 || datos.number > 0) {
+        <app-paginacion [numero]="datos.number" [total]="datos.totalPages" (cambiar)="cargarPagina($event)" />
+      }
+    } @else {
+      <p role="status">Cargando tickets…</p>
+    }
+    @if (idSeleccionado() !== null && (detalle() || error())) {
+      <button class="button button-outline" (click)="volverAlListado()">Volver al listado</button>
+    }
+  }
+</main>
