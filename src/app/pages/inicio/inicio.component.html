@@ -11,11 +11,8 @@
       <a href="#disponibilidad">Disponibilidad</a>
       <a href="#tarifa">Tarifa</a>
       <a href="#como-funciona">Cómo funciona</a>
-      @if (auth.rol() === 'ABONADO') {
-        <a routerLink="/mis-tickets">Mis tickets</a>
-      } @else if (auth.rol() === 'OPERADOR' || auth.rol() === 'ADMIN') {
-        <a routerLink="/entrada">Entrada de vehículos</a>
-        <a routerLink="/mapa-plazas">Mapa de plazas</a>
+      @for (acceso of auth.accesos(); track acceso.ruta) {
+        <a [routerLink]="acceso.ruta">{{ acceso.nombre }}</a>
       }
     </nav>
     <div class="access">

@@ -8,6 +8,11 @@ import { SinPermisoComponent } from './pages/sin-permiso.component';
 import { EntradaComponent } from './pages/entrada/entrada.component';
 import { MapaPlazasComponent } from './pages/mapa-plazas/mapa-plazas.component';
 
+import { CajeroComponent } from './pages/cajero/cajero.component';
+
+import { AdministracionComponent } from './pages/administracion/administracion.component';
+import { InformesComponent } from './pages/informes/informes.component';
+
 export const routes: Routes = [
   { path: '', component: InicioComponent },
   {
@@ -30,6 +35,27 @@ export const routes: Routes = [
     canActivate: [requiereSesion, requiereRol('OPERADOR', 'ADMIN')],
     data: { protegida: true },
     title: 'Mapa de plazas · Aparkao',
+  },
+  {
+    path: 'cajero',
+    component: CajeroComponent,
+    canActivate: [requiereSesion, requiereRol('OPERADOR', 'ADMIN')],
+    data: { protegida: true },
+    title: 'Cajero · Aparkao',
+  },
+  {
+    path: 'administracion',
+    component: AdministracionComponent,
+    canActivate: [requiereSesion, requiereRol('ADMIN')],
+    data: { protegida: true },
+    title: 'Administración · Aparkao',
+  },
+  {
+    path: 'informes',
+    component: InformesComponent,
+    canActivate: [requiereSesion, requiereRol('ADMIN')],
+    data: { protegida: true },
+    title: 'Informes · Aparkao',
   },
   { path: 'sin-permiso', component: SinPermisoComponent, title: 'Acceso denegado · Aparkao' },
   { path: 'login', component: LoginComponent, title: 'Iniciar sesión · Aparkao' },

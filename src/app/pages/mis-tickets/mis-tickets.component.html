@@ -53,7 +53,11 @@
         }
       </ul>
       @if (datos.totalPages > 1 || datos.number > 0) {
-        <app-paginacion [numero]="datos.number" [total]="datos.totalPages" (cambiar)="cargarPagina($event)" />
+        <app-paginacion
+          [numero]="datos.number"
+          [total]="datos.totalPages"
+          (cambiar)="cargarPagina($event)"
+        />
       }
     } @else {
       <p role="status">Cargando tickets…</p>

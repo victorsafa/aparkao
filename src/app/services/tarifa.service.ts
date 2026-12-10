@@ -12,6 +12,10 @@ export class TarifaService {
 
   constructor(private http: HttpClient) {}
 
+  crear(datos: Omit<Tarifa, 'idTarifa'>) {
+    return this.http.post<Tarifa>(this.url, datos);
+  }
+
   obtenerTarifaVigente(): Observable<Tarifa> {
     return this.http.get<Tarifa>(this.url + '/vigente');
   }

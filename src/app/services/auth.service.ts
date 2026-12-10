@@ -7,6 +7,7 @@ import { PeticionLogin, RespuestaLogin } from '../models/login';
 import { PeticionRegistro, RespuestaRegistro } from '../models/registro';
 
 import { perfiles, Rol } from '../models/perfil';
+export type { Rol } from '../models/perfil';
 
 interface Sesion {
   token: string;

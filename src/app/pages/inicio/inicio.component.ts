@@ -75,6 +75,7 @@ export class InicioComponent implements OnInit {
     this.solicitudesDisponibilidad.next(this.filtro());
   }
 
+  /** Cuenta las plazas de una planta dentro de la disponibilidad recibida. */
   plazasLibres(planta: number): number {
     return this.plazas().filter((plaza) => plaza.planta === planta).length;
   }
@@ -83,7 +84,7 @@ export class InicioComponent implements OnInit {
     this.cargandoTarifa.set(true);
     this.errorTarifa.set('');
 
-    this.tarifaService.obtenerTarifaVigente().subscribe({
+    this.tarifaService.obtenerTarifaVigente().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (datos) => {
         this.tarifa.set(datos);
         this.cargandoTarifa.set(false);
