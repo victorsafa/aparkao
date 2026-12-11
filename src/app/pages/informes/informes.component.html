@@ -1,0 +1,102 @@
+<main>
+  @if (auth.rol() === 'ADMIN') {
+    <nav aria-label="Informes">
+      <a routerLink="/">← Inicio</a><a routerLink="/administracion">Administración</a>
+      <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+    </nav>
+    <h1>Informes</h1>
+    <section>
+      <h2>Recaudación diaria</h2>
+      <p>Selecciona el intervalo de salida de los tickets pagados.</p>
+      <form (submit)="$event.preventDefault(); cargarRecaudacion(desde.value, hasta.value)">
+        <fieldset>
+          <label
+            >Desde<input
+              #desde
+              type="datetime-local"
+              required
+              step="1"
+              (input)="hasta.min = desde.value"
+          /></label>
+          <label>Hasta<input #hasta type="datetime-local" required step="1" /></label>
+          <button class="button">Consultar recaudación</button>
+        </fieldset>
+      </form>
+      @if (intervalo(); as rango) {
+        <p>
+          Intervalo consultado · {{ rango.desde.replace('T', ' ') }} —
+          {{ rango.hasta.replace('T', ' ') }}
+        </p>
+        @if (errorRecaudacion()) {
+          <p role="alert">{{ errorRecaudacion() }}</p>
+          <button
+            class="button button-outline"
+            (click)="cargarRecaudacion(rango.desde, rango.hasta)"
+          >
+            Reintentar recaudación
+          </button>
+        } @else if (recaudacion(); as filas) {
+          @if (filas.length) {
+            <table aria-label="Recaudación diaria">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha de salida</th>
+                  <th scope="col">Recaudación (€)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (fila of filas; track fila.fecha) {
+                  <tr>
+                    <td>{{ fila.fecha }}</td>
+                    <td>{{ fila.total.toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p>No hay recaudación registrada en ese intervalo.</p>
+          }
+        } @else {
+          <p role="status">Consultando recaudación…</p>
+        }
+      }
+    </section>
+    <section>
+      <h2>Ocupación actual por planta</h2>
+      @if (errorOcupacion()) {
+        <p role="alert">{{ errorOcupacion() }}</p>
+        <button class="button button-outline" (click)="cargarOcupacion()">
+          Reintentar ocupación
+        </button>
+      } @else if (ocupacion(); as filas) {
+        @if (filas.length) {
+          <table aria-label="Ocupación por planta">
+            <thead>
+              <tr>
+                <th scope="col">Planta</th>
+                <th scope="col">Plazas ocupadas</th>
+                <th scope="col">Estancia media (min)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of filas; track fila.planta) {
+                <tr>
+                  <td>{{ fila.planta }}</td>
+                  <td>{{ fila.ocupadas }}</td>
+                  <td>{{ fila.estanciaMedia.toFixed(2) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p>No hay datos de ocupación por planta.</p>
+        }
+        <button class="button button-outline" (click)="cargarOcupacion()">
+          Actualizar ocupación
+        </button>
+      } @else {
+        <p role="status">Consultando ocupación…</p>
+      }
+    </section>
+  }
+</main>

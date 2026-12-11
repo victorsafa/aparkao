@@ -1,0 +1,107 @@
+<main>
+  <nav aria-label="Navegación del cajero">
+    <a routerLink="/">← Inicio</a><a routerLink="/entrada">Entrada de vehículos</a>
+    <a routerLink="/mapa-plazas">Mapa de plazas</a>
+    <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+  </nav>
+  <h1>Cajero</h1>
+  @if (auth.sesionActiva()) {
+    <section>
+      <h2>Consultar estancia abierta</h2>
+      <form ngNativeValidate (ngSubmit)="seleccionar()">
+        <fieldset [disabled]="!!operacion()">
+          <label
+            >Matrícula<input
+              name="matricula"
+              placeholder="1234BCD"
+              required
+              maxlength="7"
+              pattern="[0-9]{4}[BCDFGHJKLMNPRSTVWXYZbcdfghjklmnprstvwxyz]{3}"
+              [(ngModel)]="matricula"
+          /></label>
+          <button class="button">Consultar importe</button>
+        </fieldset>
+      </form>
+      @if (seleccion()) {
+        <h3>Estancia de {{ seleccion() }}</h3>
+      }
+      @if (cargando()) {
+        <p role="status">Consultando importe…</p>
+      }
+      @if (errorImporte()) {
+        <p role="alert">{{ errorImporte() }}</p>
+      }
+      @if (importe(); as datos) {
+        <div class="resultado">
+          <strong
+            >Ticket {{ datos.idTicket }} · {{ datos.matricula }} ·
+            {{ datos.importe.toFixed(2) }} €</strong
+          >
+          <p>
+            Última actualización {{ actualizado() | date: 'HH:mm:ss' }}
+            @if (desactualizado()) {
+              · Importe desactualizado
+            }
+          </p>
+          <button class="button" [disabled]="!!operacion() || desactualizado()" (click)="pagar()">
+            Cobrar estancia
+          </button>
+        </div>
+      }
+      <h3>Promociones activas</h3>
+      @if (errorPromociones()) {
+        <p role="alert">{{ errorPromociones() }}</p>
+        <button class="button" (click)="cargarPromociones()">Reintentar promociones</button>
+      } @else if (promociones(); as promos) {
+        @if (promos.length) {
+          <fieldset [disabled]="!!operacion()">
+            <label
+              >Promoción<select [(ngModel)]="idPromocion">
+                <option [ngValue]="null">Selecciona una promoción</option>
+                @for (p of promos; track p.idPromocion) {
+                  <option [ngValue]="p.idPromocion">
+                    {{ p.nombre }} · {{ p.tipo }} · {{ p.minDescuento }} min
+                  </option>
+                }
+              </select></label
+            >
+            <button
+              class="button button-outline"
+              [disabled]="!importe() || desactualizado() || !idPromocion"
+              (click)="aplicarDescuento()"
+            >
+              Aplicar descuento
+            </button>
+          </fieldset>
+        } @else {
+          <p>No hay promociones disponibles en esta lista.</p>
+        }
+      } @else {
+        <p role="status">Cargando promociones…</p>
+      }
+      @if (operacion()) {
+        <p role="status">
+          {{ operacion() === 'pago' ? 'Procesando pago…' : 'Aplicando descuento…' }}
+        </p>
+      }
+      @if (errorOperacion()) {
+        <p role="alert">{{ errorOperacion() }}</p>
+      }
+      @if (aviso()) {
+        <p role="status">{{ aviso() }}</p>
+      }
+      @if (recibo(); as t) {
+        <article role="status">
+          <h3>Pago completado · Ticket {{ t.idTicket }}</h3>
+          <p>
+            {{ t.matricula }} · {{ t.estado }} · Importe definitivo {{ t.importe?.toFixed(2) }} €
+          </p>
+          <p>Salida {{ t.horaSalida | date: 'dd/MM/yyyy HH:mm' }} · {{ t.minutos }} min</p>
+          <p>Descuento {{ t.descuento }} min · {{ t.importeDes?.toFixed(2) }} €</p>
+          <p>Plaza {{ t.plaza.numero }} · Planta {{ t.plaza.planta }} · {{ t.plaza.estado }}</p>
+        </article>
+      }
+    </section>
+    <app-listado-tickets />
+  }
+</main>

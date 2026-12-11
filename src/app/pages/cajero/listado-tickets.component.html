@@ -1,0 +1,95 @@
+<h2>Tickets</h2>
+<form ngNativeValidate (ngSubmit)="buscar()">
+  <fieldset>
+    <legend>Filtros del listado</legend>
+    <label
+      >Estado<select name="estado" [(ngModel)]="filtros.estado">
+        <option value="">Todos</option>
+        <option>ACTIVO</option>
+        <option>PAGADO</option>
+      </select></label
+    >
+    <label
+      >Matrícula<input
+        name="matricula"
+        [(ngModel)]="filtros.matricula"
+        maxlength="7"
+        pattern="[0-9]{4}[BCDFGHJKLMNPRSTVWXYZbcdfghjklmnprstvwxyz]{3}"
+    /></label>
+    <label
+      >Entrada desde<input name="desde" type="datetime-local" [(ngModel)]="filtros.desde"
+    /></label>
+    <label
+      >Entrada hasta<input
+        name="hasta"
+        type="datetime-local"
+        [(ngModel)]="filtros.hasta"
+        [min]="filtros.desde"
+    /></label>
+    <label
+      >Planta<select name="planta" [(ngModel)]="filtros.planta">
+        <option value="">Todas</option>
+        <option>-1</option>
+        <option>-2</option>
+        <option>-3</option>
+      </select></label
+    >
+    <label
+      >Por página<input name="size" type="number" min="1" max="100" required [(ngModel)]="size"
+    /></label>
+    <button class="button">Buscar tickets</button>
+  </fieldset>
+</form>
+@if (error()) {
+  <app-error-consulta
+    [mensaje]="error()"
+    etiqueta="Reintentar listado"
+    (reintentar)="cargarPagina()"
+  />
+} @else if (pagina(); as p) {
+  <ul>
+    @for (t of p.content; track t.idTicket) {
+      <li>
+        <button class="button button-outline" (click)="abrirDetalle(t.idTicket)">
+          Ver ticket {{ t.idTicket }}
+        </button>
+        {{ t.matricula }} · {{ t.estado }} · {{ t.horaEntrada | date: 'dd/MM/yyyy HH:mm' }}
+      </li>
+    } @empty {
+      <li>No hay tickets para estos filtros.</li>
+    }
+  </ul>
+  @if (p.totalPages > 1) {
+    <app-paginacion [numero]="p.number" [total]="p.totalPages" (cambiar)="cargarPagina($event)" />
+  }
+} @else {
+  <p role="status">Cargando tickets…</p>
+}
+@if (cargandoDetalle()) {
+  <p role="status">Cargando detalle…</p>
+}
+@if (errorDetalle()) {
+  <p role="alert">{{ errorDetalle() }}</p>
+}
+@if (detalle(); as t) {
+  <article>
+    <h3>Ticket {{ t.idTicket }} · {{ t.matricula }}</h3>
+    <p>{{ t.estado }} · Plaza {{ t.plaza.numero }} · Planta {{ t.plaza.planta }}</p>
+    <p>
+      Entrada {{ t.horaEntrada | date: 'dd/MM/yyyy HH:mm' }} · Salida
+      {{ (t.horaSalida | date: 'dd/MM/yyyy HH:mm') ?? 'pendiente' }}
+    </p>
+    @if (t.minutos !== null) {
+      <p>Duración {{ t.minutos }} min</p>
+    }
+    <p>Minutos de descuento {{ t.descuento ?? 0 }}</p>
+    @for (promo of t.promociones; track promo.idPromocion) {
+      <p>{{ promo.nombre }} · {{ promo.minDescuento }} min</p>
+    }
+    @if (t.importeDes !== null) {
+      <p>Descuento registrado {{ t.importeDes.toFixed(2) }} €</p>
+    }
+    <p>Importe {{ t.importe === null ? 'pendiente' : t.importe.toFixed(2) + ' €' }}</p>
+    <button class="button button-outline" (click)="cerrarDetalle()">Cerrar detalle</button>
+  </article>
+}

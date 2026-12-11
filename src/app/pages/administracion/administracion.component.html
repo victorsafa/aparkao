@@ -1,0 +1,162 @@
+<main>
+  @if (auth.rol() === 'ADMIN') {
+    <nav aria-label="Administración">
+      <a routerLink="/">← Inicio</a><a routerLink="/informes">Informes</a>
+      <button class="button button-outline" (click)="auth.cerrarSesion()">Cerrar sesión</button>
+    </nav>
+    <h1>Administración</h1>
+    <section>
+      <h2>Alta de plaza</h2>
+      <p>
+        La plaza se crea libre. Puedes consultar su estado en el
+        <a routerLink="/mapa-plazas">mapa de plazas</a>.
+      </p>
+      <form #formPlaza (submit)="$event.preventDefault(); crearPlaza(formPlaza)">
+        <fieldset [disabled]="plaza.enviando()">
+          <label
+            >Número de plaza<input
+              type="number"
+              name="numero"
+              required
+              min="1"
+              max="2147483647"
+              step="1"
+          /></label>
+          <label
+            >Planta<select name="planta">
+              <option>-1</option>
+              <option>-2</option>
+              <option>-3</option>
+            </select></label
+          >
+          <label
+            >Tipo<select name="tipo">
+              @for (t of tipos | keyvalue; track t.key) {
+                <option [value]="t.key" [defaultSelected]="t.key === 'NORMAL'">
+                  {{ t.value }}
+                </option>
+              }
+            </select></label
+          >
+          <button class="button">{{ plaza.enviando() ? 'Creando plaza…' : 'Crear plaza' }}</button>
+        </fieldset>
+      </form>
+      @if (plaza.error()) {
+        <p role="alert">{{ plaza.error() }}</p>
+      }
+      @if (plaza.exito()) {
+        <p class="resultado" role="status">{{ plaza.exito() }}</p>
+      }
+    </section>
+    <section>
+      <h2>Alta de tarifa</h2>
+      @if (vigente(); as t) {
+        <p>
+          Tarifa vigente desde {{ t.fechaAplica }} · {{ t.precioPorMinuto }} €/min ·
+          {{ t.minCortesia }} min de cortesía · Tope diario {{ t.topeMaximo.toFixed(2) }} €
+        </p>
+      } @else if (errorVigente()) {
+        <p role="alert">{{ errorVigente() }}</p>
+        <button class="button button-outline" (click)="consultarVigente()">
+          Reintentar consulta de tarifa
+        </button>
+      } @else {
+        <p role="status">Consultando tarifa vigente…</p>
+      }
+      <form #formTarifa (submit)="$event.preventDefault(); crearTarifa(formTarifa)">
+        <fieldset [disabled]="tarifa.enviando()">
+          <label
+            >Precio por minuto (€)<input
+              type="number"
+              name="precioPorMinuto"
+              required
+              min="0"
+              max="999999.9999"
+              step="0.0001"
+          /></label>
+          <label
+            >Minutos de cortesía<input
+              type="number"
+              name="minCortesia"
+              required
+              min="0"
+              max="2147483647"
+              step="1"
+          /></label>
+          <label
+            >Tope máximo (€)<input
+              type="number"
+              name="topeMaximo"
+              required
+              min="0"
+              max="99999999.99"
+              step="0.01"
+          /></label>
+          <label>Fecha de aplicación<input type="date" name="fechaAplica" required /></label>
+          <button class="button">
+            {{ tarifa.enviando() ? 'Creando tarifa…' : 'Crear tarifa' }}
+          </button>
+        </fieldset>
+      </form>
+      @if (tarifa.error()) {
+        <p role="alert">{{ tarifa.error() }}</p>
+      }
+      @if (tarifa.exito()) {
+        <p class="resultado" role="status">{{ tarifa.exito() }}</p>
+      }
+    </section>
+    <section>
+      <h2>Alta de abonado</h2>
+      <p>
+        El abono se aplica a la matrícula entre las dos fechas, ambas incluidas. Para vincularlo a
+        una cuenta existente, introduce su identificador.
+      </p>
+      <form
+        #formAbono
+        (submit)="$event.preventDefault(); crearAbonado(formAbono)"
+        (reset)="fin.min = ''"
+      >
+        <fieldset [disabled]="abonado.enviando()">
+          <label>Nombre<input name="nombre" required maxlength="100" pattern=".*\S.*" /></label>
+          <label
+            >Correo electrónico<input name="email" type="email" required maxlength="150"
+          /></label>
+          <label
+            >Matrícula<input
+              name="matricula"
+              required
+              maxlength="7"
+              placeholder="1234BCD"
+              pattern="[0-9]{4}[BCDFGHJKLMNPRSTVWXYZbcdfghjklmnprstvwxyz]{3}"
+          /></label>
+          <label
+            >Fecha de inicio<input
+              #inicio
+              name="fechaIni"
+              type="date"
+              required
+              (input)="fin.min = inicio.value"
+          /></label>
+          <label>Fecha de fin<input #fin name="fechaFin" type="date" required /></label>
+          <label
+            >ID de usuario (opcional)<input
+              name="idUsuario"
+              type="number"
+              min="1"
+              step="1"
+              max="9007199254740991"
+          /></label>
+          <button class="button">
+            {{ abonado.enviando() ? 'Creando abono…' : 'Crear abono' }}
+          </button>
+        </fieldset>
+      </form>
+      @if (abonado.error()) {
+        <p role="alert">{{ abonado.error() }}</p>
+      }
+      @if (abonado.exito()) {
+        <p class="resultado" role="status">{{ abonado.exito() }}</p>
+      }
+    </section>
+  }
+</main>
